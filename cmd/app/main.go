@@ -20,6 +20,11 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 )
 
+// @title Subscription Service API
+// @version 1.0
+// @description Сервис для управления подписками пользователей и подсчета их стоимости.
+// @host localhost:8080
+// @BasePath /
 func main() {
 	cfg := config.MustLoad()
 

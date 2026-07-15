@@ -13,6 +13,15 @@ type Response struct {
 	Error string `json:"error,omitempty"`
 }
 
+// @Summary Создать подписку
+// @Description Добавляет новую подписку в базу данных.
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param input body domain.SubscriptionCreateDTO true "Данные подписки"
+// @Success 201 {object} domain.Subscription
+// @Failure 400 {object} Response
+// @Router /subscriptions [post]
 // Create принимает JSON, передает его в сервис и возвращает созданную подписку.
 func (h *SubscriptionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var dto domain.SubscriptionCreateDTO
@@ -36,6 +45,15 @@ func (h *SubscriptionHandler) Create(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(sub)
 }
 
+// @Summary Получить подписку по ID
+// @Description Возвращает полную информацию о подписке по её UUID.
+// @Tags subscriptions
+// @Produce json
+// @Param id path string true "ID подписки (UUID)"
+// @Success 200 {object} domain.Subscription
+// @Failure 400 {object} Response
+// @Failure 404 {object} Response
+// @Router /subscriptions/{id} [get]
 // GetByID достает ID из URL, запрашивает данные у сервиса и возвращает их.
 func (h *SubscriptionHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
@@ -59,6 +77,16 @@ func (h *SubscriptionHandler) GetByID(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(sub)
 }
 
+// @Summary Обновить подписку
+// @Description Полностью перезаписывает данные подписки по её ID.
+// @Tags subscriptions
+// @Accept json
+// @Produce json
+// @Param id path string true "ID подписки (UUID)"
+// @Param input body domain.SubscriptionCreateDTO true "Новые данные"
+// @Success 200 "Успешное обновление"
+// @Failure 400 {object} Response
+// @Router /subscriptions/{id} [put]
 // Update принимает ID из URL и новый JSON, передавая их в сервис для обновления.
 func (h *SubscriptionHandler) Update(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
@@ -87,6 +115,15 @@ func (h *SubscriptionHandler) Update(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+// @Summary Удалить подписку
+// @Description Удаляет подписку из базы данных.
+// @Tags subscriptions
+// @Produce json
+// @Param id path string true "ID подписки (UUID)"
+// @Success 200 "Успешное удаление"
+// @Failure 400 {object} Response
+// @Failure 404 {object} Response
+// @Router /subscriptions/{id} [delete]
 // Delete достает ID из URL и командует сервису удалить запись.
 func (h *SubscriptionHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	idStr := chi.URLParam(r, "id")
@@ -107,6 +144,13 @@ func (h *SubscriptionHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
 }
 
+// @Summary Список всех подписок
+// @Description Возвращает массив всех существующих подписок.
+// @Tags subscriptions
+// @Produce json
+// @Success 200 {array} domain.Subscription
+// @Failure 500 {object} Response
+// @Router /subscriptions [get]
 // List запрашивает у сервиса все подписки и отдает их массивом.
 func (h *SubscriptionHandler) List(w http.ResponseWriter, r *http.Request) {
 	subs, err := h.service.List(r.Context())
@@ -122,6 +166,17 @@ func (h *SubscriptionHandler) List(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(subs)
 }
 
+// @Summary Подсчет стоимости
+// @Description Считает суммарную стоимость подписок за указанный период с возможностью фильтрации.
+// @Tags subscriptions
+// @Produce json
+// @Param start_date query string true "Дата начала (формат MM-YYYY)"
+// @Param end_date query string true "Дата окончания (формат MM-YYYY)"
+// @Param user_id query string false "Фильтр по ID пользователя (UUID)"
+// @Param service_name query string false "Фильтр по названию сервиса"
+// @Success 200 "Возвращает объект с total_cost"
+// @Failure 400 {object} Response
+// @Router /subscriptions/cost [get]
 // GetTotalCost достает фильтры из URL-параметров (?start_date=...) и возвращает итоговую сумму.
 func (h *SubscriptionHandler) GetTotalCost(w http.ResponseWriter, r *http.Request) {
 	userIDStr := r.URL.Query().Get("user_id")
