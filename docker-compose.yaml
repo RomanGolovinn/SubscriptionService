@@ -1,14 +1,27 @@
 services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres   
+    env_file:
+      - .env 
+    environment:
+      - DATABASE_DSN=postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
+    restart: on-failure
+
   postgres:
     image: postgres:15-alpine
-    environment:
-      POSTGRES_USER: sub_user
-      POSTGRES_PASSWORD: sub_password
-      POSTGRES_DB: subscriptions_db
+    env_file:
+      - .env 
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
 
 volumes:
   pgdata:

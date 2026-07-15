@@ -1,0 +1,12 @@
+env
+
+.git
+.gitignore
+
+bin/
+subscription-service
+subscription-api
+
+.idea/
+.vscode/
+*.swp
